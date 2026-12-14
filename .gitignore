@@ -1,1 +1,29 @@
-requirements.md
+# 编译产物
+/code
+/2967
+*.exe
+*.o
+*.obj
+
+# CMake 构建文件
+/build/
+/cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+build.ninja
+.ninja_*
+
+# 程序运行产生的数据
+*.dat
+
+# 测试数据及测试输出
+/tests/testcases/
+/tests/test_output/
+/tests/test_data/
+
+# IDE 配置
+.idea/
+.vscode/
+.vs/
