@@ -27,3 +27,5 @@ build.ninja
 .idea/
 .vscode/
 .vs/
+
+/2967.cpp
