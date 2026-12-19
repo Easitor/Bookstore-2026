@@ -128,13 +128,29 @@ bool CommandProcessor::execute(const std::string& line) {
         }
         else if (op == "show") {
             // show or show finance
+            if (tokens.size() == 1) { // show
 
+            }
+            else if (tokens.size() == 2) { // show finance
+                if (tokens[1] != "finance") throw std::invalid_argument("Invalid argument format");
+                
+            }
+            else throw std::invalid_argument("Invalid argument count");
         }
         else if (op == "buy") {
-            
+            if (tokens.size() != 3)
+                throw std::invalid_argument("Invalid argument count");
+            if (!validISBN(tokens[1])) 
+                throw std::invalid_argument("Invalid argument format");
+            std::string ISBN = tokens[1];
+            // int quantity = std::stoi(tokens[2]);  判断？
         }
         else if (op == "select") {
-            
+            if (tokens.size() != 2)
+                throw std::invalid_argument("Invalid argument count");
+            if (!validISBN(tokens[1])) 
+                throw std::invalid_argument("Invalid argument format");
+            bookManager_.select(tokens[1]);
         }
         else if (op == "modify") {
             

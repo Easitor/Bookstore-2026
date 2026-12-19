@@ -167,3 +167,22 @@ std::vector<int> DiskIndex::find(const std::string& index) {
     }
     return res;
 }
+
+std::vector<int> DiskIndex::all() {
+    std::vector<int> res;
+    Header header{};
+    directory_.readHeader(header);
+    int count = header.blockCount;
+    for (int i = 0; i < count; i++) {
+        DirectoryEntry entry{};
+        directory_.read(i, entry);
+
+        Block block{};
+        blocks_.read(entry.slot, block);
+
+        for (int j = 1; j <= block.count; j++) {
+            res.push_back(block.items[j].value);
+        }
+    }
+    return res;
+}

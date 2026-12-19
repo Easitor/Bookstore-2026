@@ -1,12 +1,16 @@
 # 编译产物
 /code
-/2967
 *.exe
 *.o
 *.obj
 
+# 前置题独立源码和可执行文件
+/2967
+/2967.cpp
+
 # CMake 构建文件
 /build/
+/build-*/
 /cmake-build-*/
 CMakeFiles/
 CMakeCache.txt
@@ -27,5 +31,3 @@ build.ninja
 .idea/
 .vscode/
 .vs/
-
-/2967.cpp

@@ -100,9 +100,11 @@ int AccountManager::currentPrivilege() const {
 }
 
 int AccountManager::selectedBookSlot() const {
-
+    if (sessions_.empty()) return -1;
+    return sessions_.back().selectedBookSlot;
 }
 
 void AccountManager::selectBook(int slot) {
-    
+    if (sessions_.empty()) return;
+    sessions_.back().selectedBookSlot = slot;
 }

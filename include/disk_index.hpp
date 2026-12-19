@@ -49,6 +49,7 @@ public:
     void ins(const std::string& index, int value);
     void del(const std::string& index, int value);
     std::vector<int> find(const std::string& index);
+    std::vector<int> all();
 };
 
 #endif
