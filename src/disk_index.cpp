@@ -1,4 +1,4 @@
-#include "disk_index.hpp"
+#include "../include/disk_index.hpp"
 
 int DiskIndex::locate(const Item& target, int blockCount) {
     int l = 0, r = blockCount;
