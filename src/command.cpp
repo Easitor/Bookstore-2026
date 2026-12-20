@@ -185,7 +185,11 @@ bool CommandProcessor::execute(const std::string& line) {
             // show or show finance
             if (tokens.size() > 2 && tokens[1] != "finance") 
                 throw std::invalid_argument("Invalid argument count");
-            if (tokens.size() == 1) bookManager_.show();
+            if (tokens.size() == 1) {
+                bookManager_.show();
+                logManager_.recordOperation(accountManager_.currentUserId(), 
+                                accountManager_.currentPrivilege(), "show", "");
+            }
             else if (tokens[1] == "finance") { // show finance
                 if (accountManager_.currentPrivilege() != 7)
                     throw std::invalid_argument("Insufficient privilege");
@@ -200,6 +204,8 @@ bool CommandProcessor::execute(const std::string& line) {
                 if (type == "price") 
                     throw std::invalid_argument("Unsupported filter type");
                 bookManager_.show(type, value);
+                logManager_.recordOperation(accountManager_.currentUserId(), 
+                                accountManager_.currentPrivilege(), "show", "");
             }
         }
         else if (op == "buy") {
@@ -249,12 +255,22 @@ bool CommandProcessor::execute(const std::string& line) {
             bookManager_.import(Quantity, TotalCost);
         }
         else if (op == "report") {
-            // report finance
-            
-            // report employee   
+            // report finance & report employee
+            if (tokens.size() != 2) 
+                throw std::invalid_argument("Invalid argument count");
+            if (accountManager_.currentPrivilege() != 7)
+                throw std::invalid_argument("Insufficient privilege");
+
+            if (tokens[1] == "finance") logManager_.reportFinance();
+            else if (tokens[1] == "employee") logManager_.reportEmployee();
+            else throw std::invalid_argument("Unknown report type");
         }
         else if (op == "log") {
-            
+            if (tokens.size() != 1)
+                throw std::invalid_argument("Invalid argument count");
+            if (accountManager_.currentPrivilege() != 7)
+                throw std::invalid_argument("Insufficient privilege");
+            logManager_.showLog();
         }
         else throw std::invalid_argument("Unknown command");
     }

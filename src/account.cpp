@@ -1,6 +1,7 @@
 #include "../include/account.hpp"
 
-AccountManager::AccountManager() : accounts_("accounts.dat"), userIdIndex_("userId") {
+AccountManager::AccountManager(LogManager& logManager) : accounts_("accounts.dat"), 
+                                   userIdIndex_("userId"), logManager_(logManager) {
     if (userIdIndex_.find("root").empty()) {
         AccountRecord record{"root", "sjtu", "root", 7};
         int slot = accounts_.append(record);
@@ -19,6 +20,7 @@ void AccountManager::registerAccount(const std::string& UserID,
     record.privilege = 1;
     int slot = accounts_.append(record);
     userIdIndex_.ins(UserID, slot);
+    logManager_.recordOperation(currentUserId(), currentPrivilege(), "register", UserID);
 }
 
 void AccountManager::login(const std::string& UserID, const std::string& Password) {
@@ -36,12 +38,14 @@ void AccountManager::login(const std::string& UserID, const std::string& Passwor
         if (Password != account.password)
             throw std::invalid_argument("Wrong password");
     }
+    logManager_.recordOperation(currentUserId(), currentPrivilege(), "su", UserID);
     sessions_.push_back({UserID, account.privilege, -1});
 }
 
 void AccountManager::logout() {
     if (sessions_.empty()) 
         throw std::invalid_argument("Not logged in");
+    logManager_.recordOperation(currentUserId(), currentPrivilege(), "logout", sessions_.back().userId);
     sessions_.pop_back();
 }
 
@@ -63,6 +67,7 @@ void AccountManager::changePassword(const std::string& UserID,
         throw std::invalid_argument("Wrong password");
     std::strcpy(record.password, NewPassword.c_str());
     accounts_.write(slot, record);
+    logManager_.recordOperation(currentUserId(), currentPrivilege(), "passwd", UserID);
 }
 
 void AccountManager::deleteAccount(const std::string& UserID) {
@@ -77,6 +82,7 @@ void AccountManager::deleteAccount(const std::string& UserID) {
             throw std::invalid_argument("User is logged in");
     }
     userIdIndex_.del(UserID, slots[0]);
+    logManager_.recordOperation(currentUserId(), currentPrivilege(), "delete", UserID);
 }
 
 void AccountManager::addAccount(const std::string& UserID, const std::string& Password, 
@@ -93,6 +99,7 @@ void AccountManager::addAccount(const std::string& UserID, const std::string& Pa
     record.privilege = Privilege;
     int slot = accounts_.append(record);
     userIdIndex_.ins(UserID, slot);
+    logManager_.recordOperation(currentUserId(), currentPrivilege(), "useradd", UserID);
 }
 
 int AccountManager::currentPrivilege() const {

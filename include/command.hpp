@@ -9,8 +9,8 @@
 
 class CommandProcessor {
 private:
-    AccountManager accountManager_;
     LogManager logManager_;
+    AccountManager accountManager_{logManager_};
     BookManager bookManager_{accountManager_, logManager_};
 
     std::vector<std::string> tokenize(const std::string& line);

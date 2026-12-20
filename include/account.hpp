@@ -24,9 +24,10 @@ private:
     RecordFile<AccountRecord> accounts_;
     DiskIndex userIdIndex_;
     std::vector<Session> sessions_;
+    LogManager &logManager_;
 
 public:
-    AccountManager();
+    explicit AccountManager(LogManager& logManager);
     void registerAccount(const std::string& UserID, const std::string& Password, const std::string& Username);
     void login(const std::string& UserID, const std::string& Password = "");
     void logout();

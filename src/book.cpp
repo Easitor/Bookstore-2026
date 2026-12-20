@@ -100,7 +100,8 @@ void BookManager::show(const std::string& type, const std::string& value) {
         std::cout << book.isbn << '\t' << book.name << '\t' << book.author << '\t' << 
                      book.keywords << '\t' << book.price << '\t' << book.stock << '\n';
     }
-    return;
+    logManager_.recordOperation(accountManager_.currentUserId(), 
+                                accountManager_.currentPrivilege(), "show", "");
 } // 参数?
 
 void BookManager::buy(const std::string& ISBN, int quantity) {
@@ -118,6 +119,10 @@ void BookManager::buy(const std::string& ISBN, int quantity) {
     if (book.stock < quantity)
         throw std::invalid_argument("Insufficient stock");
 
+    book.stock -= quantity;
+    books_.write(slot, book);
+    std::cout << std::fixed << std::setprecision(2) << book.price * quantity << '\n';
+
     TransactionRecord record{};
     std::strcpy(record.isbn, book.isbn);
     record.quantity = quantity;
@@ -125,9 +130,8 @@ void BookManager::buy(const std::string& ISBN, int quantity) {
     record.amount = book.price * quantity;
     logManager_.recordTransaction(record);
 
-    book.stock -= quantity;
-    books_.write(slot, book);
-    std::cout << std::fixed << std::setprecision(2) << book.price * quantity << '\n';
+    logManager_.recordOperation(accountManager_.currentUserId(), 
+                                accountManager_.currentPrivilege(), "buy", ISBN);
 }
 
 void BookManager::select(const std::string& ISBN) {
@@ -143,6 +147,8 @@ void BookManager::select(const std::string& ISBN) {
     }
     else slot = slots[0];
     accountManager_.selectBook(slot);
+    logManager_.recordOperation(accountManager_.currentUserId(), 
+                                accountManager_.currentPrivilege(), "select", ISBN);
 }
 
 void BookManager::modify(const BookModification& changes) {
@@ -195,6 +201,8 @@ void BookManager::modify(const BookModification& changes) {
     }
     if (changes.price != -1.0) book.price = changes.price;
     books_.write(slot, book);
+    logManager_.recordOperation(accountManager_.currentUserId(), 
+                                accountManager_.currentPrivilege(), "modify", book.isbn);
 } // 参数？
 
 void BookManager::import(int quantity, double totalCost) {
@@ -219,4 +227,6 @@ void BookManager::import(int quantity, double totalCost) {
     std::strcpy(record.type, "import");
     record.amount = totalCost;
     logManager_.recordTransaction(record);
+    logManager_.recordOperation(accountManager_.currentUserId(), 
+                                accountManager_.currentPrivilege(), "import", book.isbn);
 }

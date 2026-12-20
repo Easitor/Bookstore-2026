@@ -28,7 +28,8 @@ public:
     LogManager();
 
     void recordTransaction(const TransactionRecord& record);
-    void recordOperation(const OperationLog& record);
+    void recordOperation(const std::string& actorId, int privilege,
+                         const std::string& type, const std::string& target);
 
     void showFinance(int count = -1);
     void reportFinance();
