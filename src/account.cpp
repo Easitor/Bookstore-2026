@@ -108,3 +108,7 @@ void AccountManager::selectBook(int slot) {
     if (sessions_.empty()) return;
     sessions_.back().selectedBookSlot = slot;
 }
+
+std::string AccountManager::currentUserId() const {
+    return sessions_.empty() ? "" : sessions_.back().userId;
+}

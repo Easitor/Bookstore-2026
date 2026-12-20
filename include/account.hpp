@@ -4,6 +4,7 @@
 #include <vector>
 #include "record_file.hpp"
 #include "disk_index.hpp"
+#include "log.hpp"
 
 struct AccountRecord {
     char userId[31]{};
@@ -35,6 +36,7 @@ public:
     int currentPrivilege() const;
     int selectedBookSlot() const;
     void selectBook(int slot);
+    std::string currentUserId() const;
 };
 
 #endif

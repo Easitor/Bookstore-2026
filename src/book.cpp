@@ -18,8 +18,8 @@ std::vector<std::string> BookManager::splitKeywords(const std::string& keywords)
     return res;
 }
 
-BookManager::BookManager(AccountManager& accountManager) : books_("book.dat"), isbnIndex_("isbn"), nameIndex_("name"), 
-                                                           authorIndex_("author"), keywordIndex_("keyword"), accountManager_(accountManager) {
+BookManager::BookManager(AccountManager& accountManager, LogManager& logManager) : books_("book.dat"), isbnIndex_("isbn"), nameIndex_("name"), authorIndex_("author"),
+                                                                                   keywordIndex_("keyword"), accountManager_(accountManager), logManager_(logManager) {
 }
 
 void BookManager::show(const std::string& type, const std::string& value) {
@@ -118,6 +118,13 @@ void BookManager::buy(const std::string& ISBN, int quantity) {
     if (book.stock < quantity)
         throw std::invalid_argument("Insufficient stock");
 
+    TransactionRecord record{};
+    std::strcpy(record.isbn, book.isbn);
+    record.quantity = quantity;
+    std::strcpy(record.type, "buy");
+    record.amount = book.price * quantity;
+    logManager_.recordTransaction(record);
+
     book.stock -= quantity;
     books_.write(slot, book);
     std::cout << std::fixed << std::setprecision(2) << book.price * quantity << '\n';
@@ -163,7 +170,6 @@ void BookManager::modify(const BookModification& changes) {
     }
 
     if (changes.ISBN != "") {
-        
         isbnIndex_.del(book.isbn, slot);
         std::strcpy(book.isbn, changes.ISBN.c_str());
         isbnIndex_.ins(book.isbn, slot);
@@ -206,5 +212,11 @@ void BookManager::import(int quantity, double totalCost) {
     books_.read(slot, book);
     book.stock += quantity;
     books_.write(slot, book);
-    return;
+    
+    TransactionRecord record{};
+    std::strcpy(record.isbn, book.isbn);
+    record.quantity = quantity;
+    std::strcpy(record.type, "import");
+    record.amount = totalCost;
+    logManager_.recordTransaction(record);
 }

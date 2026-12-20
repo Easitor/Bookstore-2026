@@ -21,6 +21,8 @@ build.ninja
 
 # 程序运行产生的数据
 *.dat
+/transactions
+/operations
 
 # 测试数据及测试输出
 /tests/testcases/

@@ -28,7 +28,6 @@ public:
     }
 
     void read(int slot, T& record) {
-        
         if (!file_.seekg(offsetOf(slot))) 
             throw std::runtime_error("can't seek to record");
         
@@ -39,14 +38,12 @@ public:
     }
 
     void write(int slot, const T& record) {
-        
         if (!file_.seekp(offsetOf(slot))) throw std::runtime_error("can't seek to record");
         if (!file_.write(reinterpret_cast<const char*>(&record), sizeof(record)))
             throw std::runtime_error("can't write record");
     }
 
     int append(const T& record) {
-        
         if (!file_.seekp(0, std::ios::end))
             throw std::runtime_error("can't seek to file end");
         std::streamoff total = file_.tellp();
@@ -70,6 +67,17 @@ public:
     void writeHeader(const H& header) {
         if (!file_.seekp(0) || !file_.write(reinterpret_cast<const char*>(&header), sizeof(H))) 
             throw std::runtime_error("can't write file header");
+    }
+
+    int size() {
+        if (!file_.seekg(0, std::ios::end))
+            throw std::runtime_error("can't seek to file end");
+        std::streamoff total = file_.tellp();
+        if (total < headerSize_) 
+            throw std::runtime_error("Invalid file size");
+
+        int res = (total - headerSize_) / sizeof(T);
+        return res;
     }
 };
 #endif

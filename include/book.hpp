@@ -4,6 +4,7 @@
 #include "record_file.hpp"
 #include "disk_index.hpp"
 #include "account.hpp"
+#include "log.hpp"
 
 struct BookRecord {
     char isbn[21]{};
@@ -36,10 +37,11 @@ private:
     DiskIndex keywordIndex_;
 
     AccountManager& accountManager_;
+    LogManager& logManager_;
     std::vector<std::string> splitKeywords(const std::string& keywords);
 
 public:
-    explicit BookManager(AccountManager& accountManager);
+    explicit BookManager(AccountManager& accountManager, LogManager& logManager);
     void show(const std::string& type = "", const std::string& value = "");
     void buy(const std::string& ISBN, int quantity);
     void select(const std::string& ISBN);
