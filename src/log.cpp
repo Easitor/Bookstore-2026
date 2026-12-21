@@ -48,7 +48,7 @@ void LogManager::reportFinance() {
     int total = transactions_.size();
     double income = 0.0, expenditure = 0.0;
 
-    std::cout << "===================== Finance Report =====================\n";
+    std::cout << "========================== Finance Report ==========================\n";
     std::cout << std::fixed << std::setprecision(2);
 
     std::cout << std::left
@@ -84,14 +84,14 @@ void LogManager::reportFinance() {
     std::cout << "Total Income:      " << income << '\n';
     std::cout << "Total Expenditure: " << expenditure << '\n';
     std::cout << "Net Profit:        " << income - expenditure << '\n';
-    std::cout << "==========================================================\n";
+    std::cout << "====================================================================\n";
 }
 
 void LogManager::reportEmployee() {
     int total = operations_.size();
     int count = 0;
 
-    std::cout << "================ Employee Report ================\n";
+    std::cout << "======================== Employee Report ========================\n";
 
     std::cout << std::left
               << std::setw(5) << "No."
@@ -119,12 +119,12 @@ void LogManager::reportEmployee() {
     std::cout << '\n';
 
     std::cout << "Total Operations: " << count << '\n';
-    std::cout << "=================================================\n";
+    std::cout << "=================================================================\n";
 }
 
 void LogManager::showLog() {
-    std::cout << "================ Operation Log ================\n";
-
+    std::cout << "========================== Operation Log ==========================\n";
+    
     std::cout << std::left
               << std::setw(5) << "No."
               << std::setw(35) << "Actor"
@@ -151,6 +151,5 @@ void LogManager::showLog() {
 
     for (int i = 0; i < 90; i++) std::cout << '-';
     std::cout << '\n';
-
     reportFinance();
 }
