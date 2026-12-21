@@ -74,12 +74,22 @@ double CommandProcessor::AmountProcessor(const std::string& s) {
     if (s == "" || s.size() > 13) 
         throw std::invalid_argument("Invalid amount length");
     int number_count = 0, dot_count = 0;
+    int dot_index = -1;
     for (int i = 0; i < s.size(); i++) {
         if (s[i] >= '0' && s[i] <= '9') number_count++;
-        else if (s[i] == '.') dot_count++;
+        else if (s[i] == '.') {
+            dot_count++;
+            dot_index = i;
+        }
         else throw std::invalid_argument("Invalid amount format");
     }
     if (dot_count > 1 || !number_count) throw std::invalid_argument("Invalid amount format");
+    // 1.234 
+    if (dot_count == 1 && s.size() - dot_index > 3) throw std::invalid_argument("Invalid amount format");
+    // .12
+    if (dot_index == 0) throw std::invalid_argument("Invalid amount format");
+    // 1.
+    if (dot_index == s.size() - 1) throw std::invalid_argument("Invalid amount format");
     double res = std::stod(s);
     return res;
 }
